@@ -1,4 +1,3 @@
-Welcome to the rescue-dg wiki!
 ## Testing and Flashing
 
 Assumptions:
