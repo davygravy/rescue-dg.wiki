@@ -8,7 +8,7 @@
 - you've prepared a USB stick with 1st partition (/dev/sdX1) of at least 300MB, gpt partition map, and proper contents
 	- __partition name__ = rescue-usb : this can be set with __gdisk__, option 'c'; PARTLABEL is referenced in the boot commandline
 	- __ext3 format__ : note that we are NOT using the filesystem label (I'm not using LABEL here; you can, but then adjust the commandline)
-	- __untar__ the contents of the tarball, sync, sync, umount
+	- __untar__ the contents of the tarball; sync; sync; umount
 	- __unmount__ cleanly
 	- NOTE : The PARTLABEL specification for /dev/sdX1 along with the command below 'rescue-usb_bootcmd' ensure that boot commands used here will not collide with your normal booting process and uboot environment.
 
@@ -67,7 +67,7 @@ Once you have confirmed these values, reboot and interrupt the boot process.  At
 
     run rescue-usb_bootcmd
 
-Sample output: 
+\#  Sample output: 
 
     NSA320> run rescue-usb_bootcmd
     starting USB...
@@ -141,23 +141,23 @@ and __if__ you have __serial__ access you will see :
                                
     nsa320-rescue-usb login:
 
-The user:password combination is root:root.  This isn't secure, and you should change it at your convenience using `passwd`.
+The `user:password` combination is `root:root`.  This isn't secure, and you should change it at your convenience using `passwd`.
 
 The rescue-usb rootfs is essentially the same NAND rootfs that will be burned into NAND flash: same directory structure and binaries.  Confirm that your ports (eg. ethernet, USB, SATA and MMC) work as expected. The following are included:
 
- - kernel 5.6.5 [uImage has dtb appended, hence each device has its own tarball; this is for both safety/testing and ease (no separate dtb to flash in, ie. 2 flashes instead of three; the kernel gets flashed into mtd1, but the modules are with the rootfs in mtd2]
- - network utilities and apps: dropbear, ntpd, wget [ works with https ], etc
- - fdisk and gdisk
- - e2fsprogs (not the busybox version)
- - mtd-utils (nandwrite, ubi*, etc)
- - ntfs and dosfs utils
- - nfs utils
- - ddrescue
- - rsync
- - nano
- - avahi (device will advertise ssh service by its name rescue.local)
- - screen
- - busybox (with a wide array of functions)
+ - kernel 5.6.5 [uImage has dtb appended, hence each machid has its own tarball; this is for both safety/testing and ease (no separate dtb to flash in, ie. 2 flashes instead of three; the kernel gets flashed into mtd1, but the modules are with the rootfs in mtd2]
+ - network utilities and apps: `dropbear`, `ntpd`, `wget` [ works with https ], etc`
+ - `fdisk` and `gdisk`
+ - `e2fsprogs` (not the busybox version)
+ - `mtd-utils` (`nandwrite`, `ubi*`, etc)
+ - `ntfs` and `dosfs` utils
+ - `nfs utils`
+ - `ddrescue`
+ - `rsync`
+ - `nano`
+ - `avahi` (device will advertise ssh service by its name rescue.local)
+ - `screen`
+ - `busybox` (with a wide array of functions)
  - ...more...
 
 
@@ -170,7 +170,7 @@ If you are sure and satisfied with functions,then you can consider flashing the 
 
 __STOP__: Proceed with caution. Flashing has inherent risks.  Go on only at your own risk and remedy. NEVER flash until you've completely understood what you are doing, and never flash over your bootloader (uboot) in mtd0.  You have been warned.
 
-#checking the location of the correct flash images:
+\#  checking the location of the correct flash images:
 
 	cd /flash_images/
 	ls
@@ -179,16 +179,16 @@ __STOP__: Proceed with caution. Flashing has inherent risks.  Go on only at your
 
 Make sure you see the uImage file that contains your device's name as part of its filename.  In the sample below, the machid or device name is `nas320`. Make sure both the `uImage` kernel and rootfs images are accessible. 
 
-#Sample output:
+\#  sample output:
 
     ls
     rootfs-mtd2.img                  uImage.kirkwood-nsa320-mtd1.img
 
-#Querying the mtd structure:
+\#  querying the mtd structure:
 
     mtdinfo -a
 
-Sample output: 
+\#  sample output: 
 
     Count of MTD devices:           4
     Present MTD devices:            mtd0, mtd1, mtd2, mtd3
@@ -232,12 +232,12 @@ Sample output:
     ...
 
 
-\#	mtd1  uImage __commands:__
+\#  mtd1  uImage __commands:__
 
     flash_erase /dev/mtd1 0x0 0
     nandwrite /dev/mtd1 uImage<your device machid variant name>.img
 
-Sample Output:
+\#  sample output:
 
     >flash_erase /dev/mtd1 0x0 0
     Erasing 128 Kibyte @ 3e0000 -- 100 % complete 
@@ -250,12 +250,12 @@ Sample Output:
     Writing data to block 26 at offset 0x340000
     Writing data to block 27 at offset 0x360000
 
-\#	mtd2 rootfs __commands__:
+\#  mtd2 rootfs __commands__:
 
 	flash_erase /dev/mtd2 0x0 0
 	ubiformat /dev/mtd2 -s 512 -f rootfs-mtd2.img -y
 	
-\# sample output:
+\#  sample output:
     
 	>flash_erase /dev/mtd2 0x0 0
 	Erasing 128 Kibyte @ 1fe0000 -- 100 % complete
@@ -269,14 +269,14 @@ Sample Output:
 
 
 You can now reboot into rescue-dg, but you'll need to  __EITHER__:
-a. remove all removable media (USB, MMC, SATA drives) __OR__
-b. stop the boot process at the uboot prompt and execute:
+   - A. remove all removable media (USB, MMC, SATA drives) __OR__
+   - B. stop the boot process at the uboot prompt and execute:
 
 	run rescue_bootcmd
 
-Booting completely will take 2-3 minutes the first time, since dropbear has to generate 3 crypto keys.  After a completed and successful boot, you should be  able to locate  your device with avahi-browse, at rescue.local.
+Booting completely will take 2-3 minutes the first time, since `dropbear` has to generate 3 crypto keys.  After a completed and successful boot, you should be  able to locate your device with `avahi-browse`, at rescue.local.
 
-The user:password combination is, as before; root:root
+The `user:password` combination is, as before; `root:root`. It makes sense to change your password to something secure.
 
 By default, the ubifs rootfs is read-only.  You can toggle between RW and RO by using the built-in aliases `rmtrw` and `rmtro`.  Be aware that you should leave it in RO unless you are making a critical edit.
 
