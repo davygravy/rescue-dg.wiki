@@ -1,18 +1,18 @@
 ## Testing and Flashing
 
-Assumptions:
-- you have a working device pogoplug,goflex, nas320, etc.
-- your device has a working internet connection
-- you have netconsole (good) or serial (better) connection to your device
-- you have the rescue-dg tarball for you device
-- you've prepared a USB stick with 1st partition of at least 300MB, gpt partition map
-	- partition name = rescue-usb # this can be set with __gdisk__, option 'c'; PARTLABEL is referenced in the boot commandline
-	- ext3 format # note that we are NOT using the filesystem label (I'm not using LABEL here; you can, but then adjust the commandline)
-	- untar the contents of the tarball, sync, sync, umount
-	- cleanly unmounted!
-	- NOTE : The PARTLABEL specification for /dev/sdX1 along with the command below 'rescue-usb_bootcmd' ensure that your device will boot the rescue-usb stick ONLY if the command is called explicitly.  *IF YOU LEAVE THE USB STICK IN and let the boot process procede without intervening (ie. if you don't interrupt the default uboot bood process and execute 'run rescue-usb_bootcmd', then the device will kernel-panic when it doesn't find the rootfs specified in the commandline.*  If you remove the USB stick and otherwise don't intervene, it will boot normally to your regular system.
+### Assumptions:
+- you have a working device pogoplug V2/V4 ,goflex, nas320, etc. that boots into Debian (other distros should work, but you may have to modify the uboot env alterations below)
+- your device has a __working internet connection__
+- you can control uboot in your device via __netconsole__ (good) or __serial__ (better)
+- you have the __rootfs-USB-kirkwood-\<machid>.tar__ for you device
+- you've prepared a USB stick with 1st partition (/dev/sdX1) of at least 300MB, gpt partition map, and proper contents
+	- __partition name__ = rescue-usb : this can be set with __gdisk__, option 'c'; PARTLABEL is referenced in the boot commandline
+	- __ext3 format__ : note that we are NOT using the filesystem label (I'm not using LABEL here; you can, but then adjust the commandline)
+	- __untar__ the contents of the tarball, sync, sync, umount
+	- __unmount__ cleanly
+	- NOTE : The PARTLABEL specification for /dev/sdX1 along with the command below 'rescue-usb_bootcmd' ensure that boot commands used here will not collide with your normal booting process and uboot environment.
 
-# Alterations to uboot environment for booting rescue-dg from USB and NAND
+### Alterations to uboot environment for booting rescue-dg from USB and NAND
 Prep: Boot into Debian on your device (or your current working system) and make a backup copy of your current environmental variables.
 
     cd /tmp
@@ -52,122 +52,100 @@ From Debian or another linux environment, execute the following:
 	
 	fw_setenv rescue-usb_bootcmd 'run usb_init; setenv bootargs "console=ttyS0,115200 root=PARTLABEL=rescue-usb rootdelay=10 rw rootfstype=ext3 $mtdparts" ; run usb_boot; bootdelay=10'
 
-*** NOTE 1:  The USB  command 'rescue-usb_bootcmd' is structured in a way that ensures your device will not boot the rescue-usb stick unless explicitly asked to.  The command will also not collide or interfere with any other defined commands or variables that you may have defined.
+__NOTE 1__:  The USB  command 'rescue-usb_bootcmd' is structured in a way that ensures your device will not boot the rescue-usb stick unless explicitly asked to.  The command will also not collide or interfere with any other defined commands or variables that you may have defined.
 
-*** NOTE 2:	 The fw_setenv commands can be performed similarly at the uboot prompt, using 'setenv' instead of 'fw_setenv'.   In this situation, remember to perform a 'saveenv' at the end to make the 5 values persistent across power off/on.
-
-
-COMMENT: In the 'rescue_bootcmd', the last statement references 'pogo_bootcmd'.  This probably won't work anymore, as the original pogoplug NAND rootfs image is most likely removed from your device.  I left it in anyway.
+__NOTE 2__:	 The fw_setenv commands can be performed similarly at the uboot prompt, using 'setenv' instead of 'fw_setenv'.   In this situation, remember to perform a 'saveenv' at the end to make the 5 values persistent across power off/on.
 
 
-For a sanity check, use fw_print <value_name> to print each env var value out and inspect the values.
+__COMMENT__: In the 'rescue_bootcmd', the last statement references 'pogo_bootcmd'.  This probably won't work anymore, as the original pogoplug NAND rootfs image is most likely removed from your device.  I left it in anyway.
+
+
+For a sanity check, use `fw_print \<value_name>` to print each env var value out and inspect the values.
 
 
 Once you have confirmed these values, reboot and interrupt the boot process.  At the uboot prompt, enter and execute the following command:
 
-   run rescue-usb_bootcmd
+    run rescue-usb_bootcmd
 
 Sample output: 
-NSA320> run rescue-usb_bootcmd
-starting USB...
-USB0:   USB EHCI 1.00
-scanning bus 0 for devices... 3 USB Device(s) found
-       scanning usb for storage devices... 
-Use USB retry period from the environment: 15 second(s)
-1 Storage Device(s) found
-3499329 bytes read in 1072 ms (3.1 MiB/s)
-** File not found /boot/uInitrd **
-\## Booting kernel from Legacy Image at 00800000 ...
-   Image Name:   Linux-5.6.5-kirkwood-tld-1-rescu
-   Created:      2021-08-17   4:31:44 UTC
-   Image Type:   ARM Linux Kernel Image (uncompressed)
-   Data Size:    3499265 Bytes = 3.3 MiB
-   Load Address: 00008000
-   Entry Point:  00008000
-   Verifying Checksum ... OK
-   Loading Kernel Image ... OK
 
-Starting kernel ...
+    NSA320> run rescue-usb_bootcmd
+    starting USB...
+    USB0:   USB EHCI 1.005.6.5-kirkwood-tld-1-rescu Created: 2021-08-17     4:31:44 UTC Image Type: ARM Linux
+    scanning bus 0 for devices... 3 USB Device(s) found
+           scanning usb for storage devices... 
+    Use USB retry period from the environment: 15 second(s)
+    1 Storage Device(s) found
+    3499329 bytes read in 1072 ms (3.1 MiB/s)
+    ** File not found /boot/uInitrd **
+    ## Booting kernel from Legacy Image at 00800000 ...
+       Image Name:   Linux-5.6.5-kirkwood-tld-1-rescu
+       Created:      2021-08-17   4:31:44 UTC
+       Image Type:   ARM Linux Kernel Image (uncompressed)
+       Data Size:    3499265 Bytes = 3.3 MiB
+       Load Address: 00008000
+       Entry Point:  00008000
+       Verifying Checksum ... OK
+       Loading Kernel Image ... OK
 
-
-The kernel will load:
-
-NSA320> run rescue-usb_bootcmd
-starting USB...
-USB0:   USB EHCI 1.00
-scanning bus 0 for devices... 3 USB Device(s) found
-       scanning usb for storage devices... 
-Use USB retry period from the environment: 15 second(s)
-1 Storage Device(s) found
-3499329 bytes read in 1072 ms (3.1 MiB/s)
-\** File not found /boot/uInitrd \**
-\## Booting kernel from Legacy Image at 00800000 ...
-   Image Name:   Linux-5.6.5-kirkwood-tld-1-rescu
-   Created:      2021-08-17   4:31:44 UTC
-   Image Type:   ARM Linux Kernel Image (uncompressed)
-   Data Size:    3499265 Bytes = 3.3 MiB
-   Load Address: 00008000
-   Entry Point:  00008000
-   Verifying Checksum ... OK
-   Loading Kernel Image ... OK
-
-Starting kernel ...
+    Starting kernel ...
 
 
 
-and _if_ you have _serial_ access you will see : 
 
-[    0.000000][    T0] Booting Linux on physical CPU 0x0
-[    0.000000][    T0] Linux version 5.6.5-kirkwood-tld-1-rescue (davidpurdy@MacProDebian) (gcc version 9.3.0 (Buildroot 2021.05)) #2 Mon Aug 16 23:31:12 CDT 2021
-[    0.000000][    T0] CPU: Feroceon 88FR131 [56251311] revision 1 (ARMv5TE), cr=0005397f
-[    0.000000][    T0] CPU: VIVT data cache, VIVT instruction cache
-[    0.000000][    T0] OF: fdt: Machine model: Zyxel NSA320
 
-...
+and __if__ you have __serial__ access you will see : 
 
-[    0.195494][    T1] printk: console [ttyS0] disabled
-[    0.195580][    T1] f1012000.serial: ttyS0 at MMIO 0xf1012000 (irq = 26, base_baud = 12500000) is a 16550A
-[    0.737239][    T1] printk: console [ttyS0] enabled
-[    0.743623][    T1] sata_mv f1080000.sata: slots 32 ports 2
-[    0.752564][    T1] scsi host0: sata_mv
-[    0.756928][    T1] scsi host1: sata_mv
-[    0.761023][    T1] ata1: SATA max UDMA/133 irq 33
-[    0.765860][    T1] ata2: SATA max UDMA/133 irq 33
-[    0.771345][    T1] nand: device found, Manufacturer ID: 0xec, Chip ID: 0xf1
-[    0.778450][    T1] nand: Samsung NAND 128MiB 3,3V 8-bit
-[    0.783801][    T1] nand: 128 MiB, SLC, erase size: 128 KiB, page size: 2048, OOB size: 64
-[    0.792118][    T1] Scanning device for bad blocks
-[    0.825747][    T1] Bad eraseblock 299 at 0x000002560000
-[    0.834600][    T1] Bad eraseblock 336 at 0x000002a00000
-[    0.841615][    T1] Bad eraseblock 354 at 0x000002c40000
-[    0.852771][    T1] Bad eraseblock 415 at 0x0000033e0000
-[    0.871614][    T1] Bad eraseblock 556 at 0x000004580000
-[    0.879315][    T1] Bad eraseblock 581 at 0x0000048a0000
-[    0.927162][    T1] 4 cmdlinepart partitions found on MTD device orion_nand
-[    0.934167][    T1] Creating 4 MTD partitions on "orion_nand":
-[    0.940028][    T1] 0x000000000000-0x000000100000 : "u-boot"
-[    0.946881][    T1] 0x000000100000-0x000000500000 : "uImage"
-[    0.953521][    T1] 0x000000500000-0x000002500000 : "rootfs"
-[    0.960182][    T1] 0x000002500000-0x000008000000 : "data"
+    [    0.000000][    T0] Booting Linux on physical CPU 0x0
+    [    0.000000][    T0] Linux version 5.6.5-kirkwood-tld-1-rescue   (davidpurdy@MacProDebian) (gcc version 9.3.0 (Buildroot 2021.05)) #2 Mon     Aug 16 23:31:12 CDT 2021
+    [    0.000000][    T0] CPU: Feroceon 88FR131 [56251311] revision 1 (ARMv5TE), cr=0005397f
+    [    0.000000][    T0] CPU: VIVT data cache, VIVT instruction cache
+    [    0.000000][    T0] OF: fdt: Machine model: Zyxel NSA320
 
-...
+    ...
 
-[   31.954281][    C0] random: crng init done
-[   31.958408][    C0] random: 1 urandom warning(s) missed due to ratelimiting
+    [    0.195494][    T1] printk: console [ttyS0] disabled
+    [    0.195580][    T1] f1012000.serial: ttyS0 at MMIO 0xf1012000 (irq = 26, base_baud = 12500000) is a 16550A
+    [    0.737239][    T1] printk: console [ttyS0] enabled
+    [    0.743623][    T1] sata_mv f1080000.sata: slots 32 ports 2
+    [    0.752564][    T1] scsi host0: sata_mv
+    [    0.756928][    T1] scsi host1: sata_mv
+    [    0.761023][    T1] ata1: SATA max UDMA/133 irq 33
+    [    0.765860][    T1] ata2: SATA max UDMA/133 irq 33
+    [    0.771345][    T1] nand: device found, Manufacturer ID: 0xec, Chip ID: 0xf1
+    [    0.778450][    T1] nand: Samsung NAND 128MiB 3,3V 8-bit
+    [    0.783801][    T1] nand: 128 MiB, SLC, erase size: 128 KiB, page size: 2048, OOB size: 64
+    [    0.792118][    T1] Scanning device for bad blocks
+    [    0.825747][    T1] Bad eraseblock 299 at 0x000002560000
+    [    0.834600][    T1] Bad eraseblock 336 at 0x000002a00000
+    [    0.841615][    T1] Bad eraseblock 354 at 0x000002c40000
+    [    0.852771][    T1] Bad eraseblock 415 at 0x0000033e0000
+    [    0.871614][    T1] Bad eraseblock 556 at 0x000004580000
+    [    0.879315][    T1] Bad eraseblock 581 at 0x0000048a0000
+    [    0.927162][    T1] 4 cmdlinepart partitions found on MTD device orion_nand
+    [    0.934167][    T1] Creating 4 MTD partitions on "orion_nand":
+    [    0.940028][    T1] 0x000000000000-0x000000100000 : "u-boot"
+    [    0.946881][    T1] 0x000000100000-0x000000500000 : "uImage"
+    [    0.953521][    T1] 0x000000500000-0x000002500000 : "rootfs"
+    [    0.960182][    T1] 0x000002500000-0x000008000000 : "data"
+
+    ...
+
+    [   31.954281][    C0] random: crng init done
+    [   31.958408][    C0] random: 1 urandom warning(s) missed due to ratelimiting
                                
-============================================= 
-Kirkwood SoC Rescue System
-kirkwood-nsa320__2021-08-16-233306
-============================================= 
+    ============================================= 
+    Kirkwood SoC Rescue System
+    kirkwood-nsa320__2021-08-16-233306
+    ============================================= 
                                
-nsa320-rescue-usb login:
+    nsa320-rescue-usb login:
 
-The user:password combination is root:root.  While this isnt' secure, you can change it at your preference using `passwd`.
+The user:password combination is root:root.  This isn't secure, and you should change it at your convenience using `passwd`.
 
+The rescue-usb rootfs is essentially the same NAND rootfs that will be burned into NAND flash: same directory structure and binaries.  Confirm that your ports (eg. ethernet, USB, SATA and MMC) work as expected. The following are included:
 
-The rescue-usb rootfs is essentially the same rootfs that will be burned into NAND flash: same directory structure and binaries.  Confirm that your ports (eg. ethernet, USB, SATA and MMC) work as expected. The following are included:
-
-kernel 5.6.5 [uImage has dtb appended, hence each device has its own tarball; this is for both safety/testing and ease (no separate dtb to flash in, ie. 2 flashes instead of three; the kernel gets flashed into mtd1, but the modules are with the rootfs in mtd2]
+ - kernel 5.6.5 [uImage has dtb appended, hence each device has its own tarball; this is for both safety/testing and ease (no separate dtb to flash in, ie. 2 flashes instead of three; the kernel gets flashed into mtd1, but the modules are with the rootfs in mtd2]
  - network utilities and apps: dropbear, ntpd, wget [ works with https ], etc
  - fdisk and gdisk
  - e2fsprogs (not the busybox version)
@@ -186,101 +164,120 @@ kernel 5.6.5 [uImage has dtb appended, hence each device has its own tarball; th
 Check over the function of everything, and also make sure that you can control the boot process with serial and/or netconsole.  In particular, test that you can boot by USB/SATA/MMC to your regular rootfs.
 
 If you are sure and satisfied with functions,then you can consider flashing the uImage and rootfs.
-*STOP*: Proceed with caution. Flashing has inherent risks.  Go on only at your own risk and remedy. NEVER flash until you've completely understood what you are doing, and never flash over your bootloader (uboot) in mtd0.  You have been warned.
+
+###	FLASHING
+
+
+__STOP__: Proceed with caution. Flashing has inherent risks.  Go on only at your own risk and remedy. NEVER flash until you've completely understood what you are doing, and never flash over your bootloader (uboot) in mtd0.  You have been warned.
+
+#checking the location of the correct flash images:
 
 	cd /flash_images/
 	ls
 
-*Make sure you see the uImage file that contains your device's name as part of its filename.  Make sure both the uImage kernel and rootfs images are accessible.*
 
-\#Querying the mtd structure:
-	mtdinfo -a
+
+Make sure you see the uImage file that contains your device's name as part of its filename.  In the sample below, the machid or device name is `nas320`. Make sure both the `uImage` kernel and rootfs images are accessible. 
+
+#Sample output:
+
+    ls
+    rootfs-mtd2.img                  uImage.kirkwood-nsa320-mtd1.img
+
+#Querying the mtd structure:
+
+    mtdinfo -a
 
 Sample output: 
-Count of MTD devices:           4
-Present MTD devices:            mtd0, mtd1, mtd2, mtd3
-Sysfs interface supported:      yes
 
-mtd0
-Name:                           u-boot
-Type:                           nand
-Eraseblock size:                131072 bytes, 128.0 KiB
-Amount of eraseblocks:          8 (1048576 bytes, 1024.0 KiB)
-Minimum input/output unit size: 2048 bytes
-Sub-page size:                  512 bytes
-OOB size:                       64 bytes
-Character device major/minor:   90:0
-Bad blocks are allowed:         true
-Device is writable:             true
+    Count of MTD devices:           4
+    Present MTD devices:            mtd0, mtd1, mtd2, mtd3
+    Sysfs interface supported:      yes
+    
+    mtd0
+    Name:                           u-boot
+    Type:                           nand
+    Eraseblock size:                131072 bytes, 128.0 KiB
+    Amount of eraseblocks:          8 (1048576 bytes, 1024.0 KiB)
+    Minimum input/output unit size: 2048 bytes
+    Sub-page size:                  512 bytes
+    OOB size:                       64 bytes
+    Character device major/minor:   90:0
+    Bad blocks are allowed:         true
+    Device is writable:             true
+    
+    mtd1
+    Name:                           uImage
+    Type:                           nand
+    Eraseblock size:                131072 bytes, 128.0 KiB
+    Amount of eraseblocks:          32 (4194304 bytes, 4.0 MiB)
+    Minimum input/output unit size: 2048 bytes
+    Sub-page size:                  512 bytes
+    OOB size:                       64 bytes
+    Character device major/minor:   90:2
+    Bad blocks are allowed:         true
+    Device is writable:             true
+    
+    mtd2
+    Name:                           rootfs
+    Type:                           nand
+    Eraseblock size:                131072 bytes, 128.0 KiB
+    Amount of eraseblocks:          256 (33554432 bytes, 32.0 MiB)
+    Minimum input/output unit size: 2048 bytes
+    Sub-page size:                  512 bytes
+    OOB size:                       64 bytes
+    Character device major/minor:   90:4
+    Bad blocks are allowed:         true
+    Device is writable:             true
+    ...
 
-mtd1
-Name:                           uImage
-Type:                           nand
-Eraseblock size:                131072 bytes, 128.0 KiB
-Amount of eraseblocks:          32 (4194304 bytes, 4.0 MiB)
-Minimum input/output unit size: 2048 bytes
-Sub-page size:                  512 bytes
-OOB size:                       64 bytes
-Character device major/minor:   90:2
-Bad blocks are allowed:         true
-Device is writable:             true
 
-mtd2
-Name:                           rootfs
-Type:                           nand
-Eraseblock size:                131072 bytes, 128.0 KiB
-Amount of eraseblocks:          256 (33554432 bytes, 32.0 MiB)
-Minimum input/output unit size: 2048 bytes
-Sub-page size:                  512 bytes
-OOB size:                       64 bytes
-Character device major/minor:   90:4
-Bad blocks are allowed:         true
-Device is writable:             true
-...
+\#	mtd1  uImage __commands:__
 
-\#	FLASHING
-
-\#	mtd1 uImage Erasing a partition (NEVER mtd0 !!! unless replacing uBoot)
-\#	and then flashing the uImage to it
-
-\#	mtd1 uImage
-*commands:*
-	flash_erase /dev/mtd1 0x0 0
-	nandwrite /dev/mtd1 uImage<your device machid variant name>.img
+    flash_erase /dev/mtd1 0x0 0
+    nandwrite /dev/mtd1 uImage<your device machid variant name>.img
 
 Sample Output:
-\>flash_erase /dev/mtd1 0x0 0
-Erasing 128 Kibyte @ 3e0000 -- 100 % complete 
 
-\>nandwrite /dev/mtd1 uImage<your device machid variant name>.img  # careful here! must have image that matches your machid
-Writing data to block 0 at offset 0x0
-Writing data to block 1 at offset 0x20000
-...
-Writing data to block 26 at offset 0x340000
-Writing data to block 27 at offset 0x360000
+    >flash_erase /dev/mtd1 0x0 0
+    Erasing 128 Kibyte @ 3e0000 -- 100 % complete 
 
-\#	mtd2 rootfs
-*commands:*
+    >nandwrite /dev/mtd1 uImage<your device machid variant name>.img  
+    >#careful here! must have image that matches your machid
+    Writing data to block 0 at offset 0x0
+    Writing data to block 1 at offset 0x20000
+    ...
+    Writing data to block 26 at offset 0x340000
+    Writing data to block 27 at offset 0x360000
+
+\#	mtd2 rootfs __commands__:
+
 	flash_erase /dev/mtd2 0x0 0
 	ubiformat /dev/mtd2 -s 512 -f rootfs-mtd2.img -y
+	
+\# sample output:
+    
+	>flash_erase /dev/mtd2 0x0 0
+	Erasing 128 Kibyte @ 1fe0000 -- 100 % complete
+	
+	>ubiformat /dev/mtd2 -s 512 -f rootfs-mtd2.img -y
+	ubiformat: mtd2 (nand), size 33554432 bytes (32.0 MiB), 256 	eraseblocks of 131072 bytes (128.0 KiB), min. I/O size 2048 bytes
+	libscan: scanning eraseblock 255 -- 100 % complete  
+	ubiformat: 256 eraseblocks are supposedly empty
+	ubiformat: flashing eraseblock 212 -- 100 % complete  
+	ubiformat: formatting eraseblock 255 -- 100 % complete  
 
-\>flash_erase /dev/mtd2 0x0 0
-Erasing 128 Kibyte @ 1fe0000 -- 100 % complete
 
-\>ubiformat /dev/mtd2 -s 512 -f rootfs-mtd2.img -y
-ubiformat: mtd2 (nand), size 33554432 bytes (32.0 MiB), 256 eraseblocks of 131072 bytes (128.0 KiB), min. I/O size 2048 bytes
-libscan: scanning eraseblock 255 -- 100 % complete  
-ubiformat: 256 eraseblocks are supposedly empty
-ubiformat: flashing eraseblock 212 -- 100 % complete  
-ubiformat: formatting eraseblock 255 -- 100 % complete  
-
-
-You can now reboot, but EITHER:
-a. remove all removable media (USB, MMC, SATA drives)  OR
+You can now reboot into rescue-dg, but you'll need to  __EITHER__:
+a. remove all removable media (USB, MMC, SATA drives) __OR__
 b. stop the boot process at the uboot prompt and execute:
+
 	run rescue_bootcmd
 
 Booting completely will take 2-3 minutes the first time, since dropbear has to generate 3 crypto keys.  After a completed and successful boot, you should be  able to locate  your device with avahi-browse, at rescue.local.
 
-The user:password combination is as before; root:root
+The user:password combination is, as before; root:root
+
+By default, the ubifs rootfs is read-only.  You can toggle between RW and RO by using the built-in aliases `rmtrw` and `rmtro`.  Be aware that you should leave it in RO unless you are making a critical edit.
+
 
