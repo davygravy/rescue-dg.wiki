@@ -1,6 +1,12 @@
 ## Testing and Flashing
 
-### Assumptions:
+### Mode of Use
+1. Download tarball for your machid/machine-type, install on USB stick.
+2. Make a few minor uboot environment changes.
+3. Boot the USB rescue rootfs to thoroughly test out the kernel and rootfs on your device.
+4. If all looks good and as you expect, write the flash_images to NAND on your device. 
+
+### Assumptions & Set up USB stick:
 - you have a working device pogoplug V2/V4 ,goflex, nas320, etc. that boots into Debian (other distros should work, but you may have to modify the uboot env alterations below)
 - your device has a __working internet connection__
 - you can control uboot in your device via __netconsole__ (good) or __serial__ (better)
@@ -62,8 +68,9 @@ __COMMENT__: In the 'rescue_bootcmd', the last statement references 'pogo_bootcm
 
 For a sanity check, use `fw_print \<value_name>` to print each env var value out and inspect the values.
 
+### Boot USB stick and test everything
 
-Once you have confirmed these values, reboot and interrupt the boot process.  At the uboot prompt, enter and execute the following command:
+Once you have confirmed the above values, reboot and interrupt the boot process.  At the uboot prompt, enter and execute the following command:
 
     run rescue-usb_bootcmd
 
@@ -158,12 +165,13 @@ The rescue-usb rootfs is essentially the same NAND rootfs that will be burned in
  - `avahi` (device will advertise ssh service by its name rescue.local)
  - `screen`
  - `busybox` (with a wide array of functions)
+ - `usbmount` (make sure you `killall usbmount` and unmount before using gdisk/fdisk/mkfs.*)
  - ...more...
 
 
 Check over the function of everything, and also make sure that you can control the boot process with serial and/or netconsole.  In particular, test that you can boot by USB/SATA/MMC to your regular rootfs.
 
-If you are sure and satisfied with functions,then you can consider flashing the uImage and rootfs.
+If you are sure and satisfied with functions, binaries and the like,then you can consider flashing the uImage and rootfs.
 
 ###	FLASHING
 
