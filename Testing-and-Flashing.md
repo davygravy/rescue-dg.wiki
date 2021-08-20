@@ -7,7 +7,7 @@
 4. If all looks good and as you expect, write the flash_images to NAND on your device. 
 
 ### Assumptions & Set up USB stick:
-- you have a working device pogoplug V2/V4 ,goflex, nas320, etc. that boots into Debian (other distros should work, but you may have to modify the uboot env alterations below)
+- you have a working device pogoplug V2/V4 ,goflex, nsa320, etc. that boots into Debian (other distros should work, but you may have to modify the uboot env alterations below)
 - your device has a __working internet connection__
 - you can control uboot in your device via __netconsole__ (good) or __serial__ (better)
 - you have the __rootfs-USB-kirkwood-\<machid>.tar__ for you device
@@ -185,7 +185,7 @@ __STOP__: Proceed with caution. Flashing has inherent risks.  Go on only at your
 
 
 
-Make sure you see the uImage file that contains your device's name as part of its filename.  In the sample below, the machid or device name is `nas320`. Make sure both the `uImage` kernel and rootfs images are accessible. 
+Make sure you see the uImage file that contains your device's name as part of its filename.  In the sample below, the machid or device name is `nsa320`. Make sure both the `uImage` kernel and rootfs images are accessible. 
 
 \#  sample output:
 
