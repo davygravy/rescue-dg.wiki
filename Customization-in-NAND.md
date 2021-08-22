@@ -2,6 +2,11 @@ The basic idea to remember here is that there isn't a lot to make change mtd2.  
 
 Whatever you are changing, you can use the rmtrw and rmtro aliases to toggle between RW and RO.  You should always return it to RO as soon as you are doing making changes.
 
+### Change password (!)
+
+     passwd   # don't lock yourself out
+
+
 ### Set time zone:
 
      #  check your current time; it will be UTC by default
