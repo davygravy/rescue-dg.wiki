@@ -4,7 +4,7 @@ Whatever you are changing, you can use the rmtrw and rmtro aliases to toggle bet
 
 ### Set time zone:
 
-     \#  check your current time; it will be UTC by default
+     #  check your current time; it will be UTC by default
      date
      cd /etc
      rm TZ   #  remove the symlink to UTC
@@ -14,6 +14,10 @@ Whatever you are changing, you can use the rmtrw and rmtro aliases to toggle bet
     
 ### Change hostname
 This make sense to do: `rescue` is probably to generic.  Something like `nsa320-rescue` is more useful.  If you have several devices of the same machine type, you can always choose something like `rescue-pogoplugV2-<tag>`, where <tag> is the physical location, or the last 4 hexadecimal digits of the MAC address.
+
+     nano /etc/hostname
+     #  make your changes; save
+     hostname /etc/hostname
 
 
 
