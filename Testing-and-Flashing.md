@@ -1,9 +1,9 @@
 ## Testing and Flashing
 
 ### Mode of Use
-1. Download tarball for your machid/machine-type, install on USB stick.
+1. Build or download tarball for your machid/machine-type, install on USB stick.
 2. Make a few minor uboot environment changes.
-3. Boot the USB rescue rootfs to thoroughly test out the kernel and rootfs on your device.
+3. Boot the USB rescue rootfs to thoroughly test out the kernel, rootfs and uboot environment on your device.
 4. If all looks good and as you expect, write the flash_images to NAND on your device. 
 
 ### Assumptions & Set up USB stick:
