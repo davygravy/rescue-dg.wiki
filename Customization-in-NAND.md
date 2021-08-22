@@ -9,7 +9,7 @@ Whatever you are changing, you can use the rmtrw and rmtro aliases to toggle bet
      cd /etc
      rm TZ   #  remove the symlink to UTC
      ls -r /usr/share/zoneinfo/uclibc/*    #  get a listing of all the timezones!
-     ln -s /usr/share/zoneinfo/uclibc/US/Central  # for instance...
+     ln -s /usr/share/zoneinfo/uclibc/US/Central TZ # for instance...
      date  #  check that your time reads correctly now
     
 ### Change hostname
