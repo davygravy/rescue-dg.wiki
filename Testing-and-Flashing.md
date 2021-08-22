@@ -39,11 +39,11 @@ Prep: Boot into Debian on your device (or your current working system) and make 
 
 Change uboot environment:
 You need have 5 values defined:
-1. 	a boot command for the NAND rescue
-2.      proper boot arguments for booting the NAND rescue
-3.	in the global 'bootcmd', a fail-over provision for the NAND rescue (idea: if ide/usb/mmc booting fails, the device will boot NAND rescue)
-4.	a flag indicating that rescue is installed in NAND
-5.	a special command to boot the USB-rescue-dg image (idea: boot into this and test it on your device, make sure it works properly for you, then and only then consider flashing the rescue-dg kernel and rootfs for your device into its NAND)
+1.  a boot command for the NAND rescue
+2.  proper boot arguments for booting the NAND rescue
+3.  in the global 'bootcmd', a fail-over provision for the NAND rescue (idea: if ide/usb/mmc booting fails, the device will boot NAND rescue)
+4.  a flag indicating that rescue is installed in NAND
+5.  a special command to boot the USB-rescue-dg image (idea: boot into this and test it on your device, make sure it works properly for you, then and only then consider flashing the rescue-dg kernel and rootfs for your device into its NAND)
 
 
 From Debian or another linux environment, execute the following:
