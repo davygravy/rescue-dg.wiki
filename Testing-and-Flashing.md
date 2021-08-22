@@ -176,7 +176,7 @@ If you are sure and satisfied with functions, binaries and the like,then you can
 ###	FLASHING
 
 
-__STOP__: Proceed with caution. Flashing has inherent risks.  Go on only at your own risk and remedy. NEVER flash until you've completely understood what you are doing, and never flash over your bootloader (uboot) in mtd0.  You have been warned.
+__STOP__: Proceed with caution. Flashing has inherent risks.  Go on only at your own risk and remedy. NEVER flash until you've completely understood what you are doing, and never flash over your bootloader (uboot) in mtd0.  You have been warned. __Also check for "Bad Blocks" in NAND flash.__  The Doozan Forums have the definitive writeup/thread on how to deal with the problem of bad flash blocks.
 
 \#  checking the location of the correct flash images:
 
