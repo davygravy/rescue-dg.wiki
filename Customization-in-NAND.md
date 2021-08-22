@@ -13,7 +13,7 @@ Whatever you are changing, you can use the rmtrw and rmtro aliases to toggle bet
      date  #  check that your time reads correctly now
     
 ### Change hostname
-This make sense to do: `rescue` is probably to generic.  Something like `nsa320-rescue` is more useful.  If you have several devices of the same machine type, you can always choose something like `rescue-pogoplugV2-<tag>`, where <tag> is the physical location, or the last 4 hexadecimal digits of the MAC address.
+This make sense to do: `rescue` is probably to generic.  Something like `nsa320-rescue` is more useful.  If you have several devices of the same machine type, you can always choose something like `rescue-pogoplugV2-<tag>`, where \<tag> is the physical location, or the last 4 hexadecimal digits of the MAC address.
 
      nano /etc/hostname
      #  make your changes; save
