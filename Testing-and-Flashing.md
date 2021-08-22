@@ -66,7 +66,7 @@ __NOTE 2__:	 The fw_setenv commands can be performed similarly at the uboot prom
 __COMMENT__: In the 'rescue_bootcmd', the last statement references 'pogo_bootcmd'.  This probably won't work anymore, as the original pogoplug NAND rootfs image is most likely removed from your device.  I left it in anyway.
 
 
-For a sanity check, use `fw_print \<value_name>` to print each env var value out and inspect the values.
+For a sanity check, use `fw_print <value_name>` to print each env var value out and inspect the values.
 
 ### Boot USB stick and test everything
 
