@@ -40,7 +40,7 @@ Prep: Boot into Debian on your device (or your current working system) and make 
 Change uboot environment:
 You need have 5 values defined:
 1. 	a boot command for the NAND rescue
-2. proper boot arguments for booting the NAND rescue
+2.      proper boot arguments for booting the NAND rescue
 3.	in the global 'bootcmd', a fail-over provision for the NAND rescue (idea: if ide/usb/mmc booting fails, the device will boot NAND rescue)
 4.	a flag indicating that rescue is installed in NAND
 5.	a special command to boot the USB-rescue-dg image (idea: boot into this and test it on your device, make sure it works properly for you, then and only then consider flashing the rescue-dg kernel and rootfs for your device into its NAND)
@@ -169,14 +169,24 @@ The rescue-usb rootfs is essentially the same NAND rootfs that will be burned in
  - ...more...
 
 
-Check over the function of everything, and also make sure that you can control the boot process with serial and/or netconsole.  In particular, test that you can boot by USB/SATA/MMC to your regular rootfs.
+Check over the function of {any,every}thing: make sure that you can:
+- control the boot process with serial and/or netconsole,
+- still boot by USB/SATA/MMC to your regular rootfs,
+- use `fw_printenv` and `fw_setenv` to read and alter your uboot environment values, 
+- reach the internet (ex: `ping ntp.org`), 
+- rule out any critical errors visible in `dmesg`.
 
 If you are sure and satisfied with functions, binaries and the like,then you can consider flashing the uImage and rootfs.
 
 ###	FLASHING
 
 
-__STOP__: Proceed with caution. Flashing has inherent risks.  Go on only at your own risk and remedy. NEVER flash until you've completely understood what you are doing, and never flash over your bootloader (uboot) in mtd0.  You have been warned. __Also check for "Bad Blocks" in NAND flash.__  The Doozan Forums have the definitive writeup/thread on how to deal with the problem of bad flash blocks.
+#### __STOP__: 
+1.  __Proceed with caution.___ Flashing has some inherent risks.  Go on only at your own risk and remedy. NEVER flash until you've completely understood what you are doing, and never flash over your bootloader (uboot) in mtd0.  You have been warned. 
+
+2. __Also check for "Bad Blocks" in NAND flash.__  The Doozan Forums have the definitive writeup/thread on how to deal with the problem of bad flash blocks.
+
+3. __Check your flash (mtdparts) layout.__  If you are using a flash layout different from the standard Pogoplug V2, then you’ll need to modify the directions below. 
 
 \#  checking the location of the correct flash images:
 
