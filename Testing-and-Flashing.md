@@ -58,6 +58,9 @@ From Debian or another linux environment, execute the following:
 	
 	fw_setenv rescue-usb_bootcmd 'run usb_init; setenv bootargs "console=ttyS0,115200 root=PARTLABEL=rescue-usb rootdelay=10 rw rootfstype=ext3 $mtdparts" ; run usb_boot; bootdelay=10'
 
+        fw_setenv rescue-usb_bootcmd 'usb reset; setenv bootargs "console=ttyS0,115200 root=PARTLABEL=rescue-usb rootdelay=10 rw rootfstype=ext3 $mtdparts" ; mw 0x800000 0 1; ext2load usb /dev/sda1 0x800000 /boot/uImage; bootm 0x800000; bootdelay=10'
+
+
 __NOTE 1__:  The USB  command 'rescue-usb_bootcmd' is structured in a way that ensures your device will not boot the rescue-usb stick unless explicitly asked to.  The command will also not collide or interfere with any other defined commands or variables that you may have defined.
 
 __NOTE 2__:	 The fw_setenv commands can be performed similarly at the uboot prompt, using 'setenv' instead of 'fw_setenv'.   In this situation, remember to perform a 'saveenv' at the end to make the 5 values persistent across power off/on.
