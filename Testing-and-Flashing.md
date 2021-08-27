@@ -56,12 +56,10 @@ From Debian or another linux environment, execute the following:
 	
 	fw_setenv rescue_installed 1
 	
-	fw_setenv rescue-usb_bootcmd 'run usb_init; setenv bootargs "console=ttyS0,115200 root=PARTLABEL=rescue-usb rootdelay=10 rw rootfstype=ext3 $mtdparts" ; run usb_boot; bootdelay=10'
-
-        fw_setenv rescue-usb_bootcmd 'usb reset; setenv bootargs "console=ttyS0,115200 root=PARTLABEL=rescue-usb rootdelay=10 rw rootfstype=ext3 $mtdparts" ; mw 0x800000 0 1; ext2load usb /dev/sda1 0x800000 /boot/uImage; bootm 0x800000; bootdelay=10'
+	fw_setenv rescue-usb_bootcmd 'usb reset; run scan_disk; setenv bootargs "console=ttyS0,115200 root=PARTLABEL=rescue-usb rootdelay=10 rw rootfstype=ext3 $mtdparts" ; mw 0x800000 0 1; ext2load usb 0:1 0x800000 /boot/uImage; bootm 0x800000; bootdelay=15'
 
 
-__NOTE 1__:  The USB  command 'rescue-usb_bootcmd' is structured in a way that ensures your device will not boot the rescue-usb stick unless explicitly asked to.  The command will also not collide or interfere with any other defined commands or variables that you may have defined.
+__NOTE 1__:  The USB  command 'rescue-usb_bootcmd' is structured in a way that ensures your device will not boot the rescue-usb stick unless explicitly asked to.  The command should also not collide or interfere with any other commands or variables that you may have defined.
 
 __NOTE 2__:	 The fw_setenv commands can be performed similarly at the uboot prompt, using 'setenv' instead of 'fw_setenv'.   In this situation, remember to perform a 'saveenv' at the end to make the 5 values persistent across power off/on.
 
@@ -73,7 +71,7 @@ For a sanity check, use `fw_print <value_name>` to print each env var value out 
 
 ### Boot USB stick and test everything
 
-Once you have confirmed the above values, reboot and interrupt the boot process.  At the uboot prompt, enter and execute the following command:
+Once you have confirmed the above values, power down the device with `halt`; remove all USB devices except for the `rescue-usb` USB drive that you just prepared.  Power up and interrupt the boot process;  at the uboot prompt, enter and execute the following command:
 
     run rescue-usb_bootcmd
 
