@@ -26,6 +26,22 @@ on controlling/reading host (on same subnet as kw device):
 
      nc -l -u -p 6666
 
+After rebooting/power-on, within a few seconds you should see:
+
+    U-Boot 2017.07-tld-1 (Sep 05 2017 - 00:34:01 -0700) 
+
+    Pogoplug V4 
+
+    gcc (Debian 6.3.0-18) 6.3.0 20170516 
+
+    GNU ld (GNU Binutils for Debian) 2.28 
+
+    Hit any key to stop autoboot:  9  
+
+     0  
+
+    Pogov4>
+
 
 
 ---
