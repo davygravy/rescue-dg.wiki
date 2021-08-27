@@ -37,7 +37,7 @@ Prep: Boot into Debian on your device (or your current working system) and make 
     # on the host-for-safekeeping, check to see that you indeed do have a copy
 
 
-Change uboot environment:
+Change uboot environment (assuming [bodhi's 2016 values](https://www.dropbox.com/s/4smmw2wr4ugayz9/uboot.2016.05-tld-1.environment.bodhi.tar) - see text file - these are the values used in his standard uboot install) :
 You need have 5 values defined:
 1.  a boot command for the NAND rescue
 2.  proper boot arguments for booting the NAND rescue
