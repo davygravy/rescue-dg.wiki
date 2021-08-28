@@ -1,11 +1,14 @@
 ### Uboot environment:
 
+#### location 
 - defined in rootfs at /etc/fw_env.config
 ```
 # MTD device name	Device offset	Env. size	Flash sector size	Number of sectors 
 /dev/mtd0 0xc0000 0x20000 0x20000
 # stock layout may differ for ppv4, nsa3xx, etc.
 ```
+
+#### r/w access
 - while booted: `fw_`{`printenv`,`setenv`}
 - before booting: {`printenv`,`setenv`},followed by `savenv` # to make value changes persist in NAND
 - dumping contents:
