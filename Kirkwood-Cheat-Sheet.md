@@ -4,6 +4,7 @@
 ```
 # MTD device name	Device offset	Env. size	Flash sector size	Number of sectors 
 /dev/mtd0 0xc0000 0x20000 0x20000
+# stock layout may differ for ppv4, nsa3xx, etc.
 ```
 - while booted: `fw_`{`printenv`,`setenv`}
 - before booting: {`printenv`,`setenv`},followed by `savenv` # to make value changes persist in NAND
@@ -15,8 +16,9 @@
    - from text file :  
    - from img file:  
    ```                  
-    /usr/sbin/flash_erase /dev/mtd0 0xc0000 1
     cd <location of  uboot.2016.05-tld-1.environment.img>
+    ## go no further until uboot.environment.img file is confirmed
+    /usr/sbin/flash_erase /dev/mtd0 0xc0000 1
     /usr/sbin/nandwrite -s 786432 /dev/mtd0 uboot.2016.05-tld-1.environment.img
     ```
 
@@ -38,6 +40,8 @@ uboot env setup
      if_netconsole=ping $serverip
      
      start_netconsole=setenv ncip $serverip; setenv bootdelay 10; setenv stdin nc; setenv stdout nc; setenv stderr nc; version;
+
+     preboot_nc=setenv nc_ready 0; for pingstat in 1 2 3 4 5; do; sleep 1; if run if_netconsole; then setenv nc_ready 1; fi; done; if test $nc_ready -eq 1; then run start_netconsole; fi
 
      preboot=run if_netconsole start_netconsole
      
