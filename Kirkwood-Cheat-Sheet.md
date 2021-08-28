@@ -1,13 +1,32 @@
-### Boot control via u-boot:
+### Uboot environment:
+
+- defined in rootfs at /etc/fw_env.config
+```
+# MTD device name	Device offset	Env. size	Flash sector size	Number of sectors 
+/dev/mtd0 0xc0000 0x20000 0x20000
+```
 - while booted: `fw_`{`printenv`,`setenv`}
 - before booting: {`printenv`,`setenv`},followed by `savenv` # to make value changes persist in NAND
+- dumping contents:
+   - to text file :  `fw_printenv > current_envs.txt`
+   - to img file  :
 
+- restoring contents:
+   - from text file :  
+   - from img file:  
+   ```                  
+    /usr/sbin/flash_erase /dev/mtd0 0xc0000 1
+    cd <location of  uboot.2016.05-tld-1.environment.img>
+    /usr/sbin/nandwrite -s 786432 /dev/mtd0 uboot.2016.05-tld-1.environment.img
+    ```
+
+### Boot control via u-boot:
 #### Netconsole
 uboot env setup
 
      # required values per device/context
 
-     ethaddr=<xx:xx:xx:xx:xx:xx>
+     ethaddr=xx:xx:xx:xx:xx:xx
 
      ipaddr=<kirkwood device IP>
 
@@ -50,3 +69,4 @@ On your host from which you'll be controlling the Kirkwood device, assuming pico
 
 
 ---
+
