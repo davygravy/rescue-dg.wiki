@@ -20,6 +20,7 @@
     ## go no further until uboot.environment.img file is confirmed
     /usr/sbin/flash_erase /dev/mtd0 0xc0000 1
     /usr/sbin/nandwrite -s 786432 /dev/mtd0 uboot.2016.05-tld-1.environment.img
+    ## be sure to restore ethaddr, mtdparts, ipaddr and any device-specific values before going further
     ```
 
 ### Boot control via u-boot:
