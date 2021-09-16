@@ -185,7 +185,7 @@ If you are sure and satisfied with functions, binaries and the like,then you can
 #### __STOP__: 
 1.  __Proceed with caution.___ Flashing has some inherent risks.  Go on only at your own risk and remedy. NEVER flash until you've completely understood what you are doing, and never flash over your bootloader (uboot) in mtd0.  You have been warned. 
 
-2. __Also check for "Bad Blocks" in NAND flash.__  The Doozan Forums have the definitive writeup/thread on how to deal with the problem of bad flash blocks.
+2. __Also check for "Bad Blocks" in NAND flash.__  The Doozan Forums have the definitive writeup/thread on how to deal with the problem of bad flash blocks.  If you do have some bad blocks, your mtdparts can be altered to adjust for lost space in NAND flash, to some extent.
 
 3. __Check your flash (mtdparts) layout.__  If you are using a flash layout different from the standard Pogoplug V2, then you’ll need to modify the directions below. 
 
