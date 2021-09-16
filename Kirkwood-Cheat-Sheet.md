@@ -31,22 +31,16 @@
 uboot env setup
 
      # required values per device/context
-
      ethaddr=xx:xx:xx:xx:xx:xx
-
      ipaddr=<kirkwood device IP>
-
      serverip=<control/read device IP>
 
 
      # required commands/macros
-
      if_netconsole=ping $serverip
-     
      start_netconsole=setenv ncip $serverip; setenv bootdelay 10; setenv stdin nc; setenv stdout nc; setenv stderr nc; version;
-
      preboot_nc=setenv nc_ready 0; for pingstat in 1 2 3 4 5; do; sleep 1; if run if_netconsole; then setenv nc_ready 1; fi; done; if test $nc_ready -eq 1; then run start_netconsole; fi
-
+     #  replace pingstat in 1 2 3 4 5 with pingstat in 1 2 for faster boot if $serverip is not up
      preboot=run if_netconsole start_netconsole
      
 on controlling/reading host (on same subnet as kw device):
