@@ -81,6 +81,10 @@ Boot via USB other media, then fix what you need to.  Mount the UBIFS partitions
 
 When finished with modifications, don't for get to unmount, and then detach...  I had to perform this on a few of my boxes when my newer clients (W10, Linux, MacOS) refused to connect.  Had to add in the dropbear keys for ed25519...
 
+     dropbearkey -t ed25519 -f /etc/dropbear/dropbear_ed25519_host_key
+
+
+
 
 ---
 
