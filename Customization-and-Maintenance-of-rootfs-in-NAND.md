@@ -31,6 +31,59 @@ This make sense to do: `rescue` is probably to generic.  Something like `nsa320-
 
 ---
 
+### Autoload kernel modules
+This is a vibrantly dumb hack w/ no error checking.
+     
+     root@rescue:/etc/init.d$ nano S11load-modules 
+     #!/bin/sh
+     
+     modprobe dm9601
+     modprobe leds-gpio
+
+Make executable:
+
+     chmod +x /etc/init.d/S11load-modules
+
+
+Test before rebooting:
+
+     /etc/init.d/S11load-modules
+
+Outcome:
+
+     root@rescue:~$ lsmod
+     Module                  Size  Used by    Not tainted
+     nfsd                  290816  3 
+     auth_rpcgss            45056  1 nfsd
+     oid_registry           12288  1 auth_rpcgss
+     lockd                  69632  1 nfsd
+     grace                  12288  2 nfsd,lockd
+     sunrpc                204800 10 nfsd,auth_rpcgss,lockd
+     dm_mod                 98304  0 
+     leds_gpio              12288  0 
+     led_class              12288  1 leds_gpio
+     dm9601                 12288  0 
+     usbnet                 20480  1 dm9601
+     mii                    12288  2 dm9601,usbnet
+
+
+
+
+
+---
+
+
+### Make fixes to UBIFS partition while booted from USB
+Boot via USB other media, then fix what you need to.  Mount the UBIFS partitions like this:
+
+    ubiattach -p /dev/mtd2
+    mount -t ubifs /dev/ubi0_0   /mnt
+
+When finished with modifications, don't for get to unmount, and then detach...  I had to perform this on a few of my boxes when my newer clients (W10, Linux, MacOS) refused to connect.  Had to add in the dropbear keys for ed25519...
+
+
+---
+
 ### Add aliases
 
 
